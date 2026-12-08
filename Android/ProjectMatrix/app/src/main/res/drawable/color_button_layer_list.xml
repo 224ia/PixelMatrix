@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/shape"
+        android:drawable="@drawable/color_button_shape" />
+
+    <item android:drawable="@drawable/color_button_selector" />
+
+</layer-list>

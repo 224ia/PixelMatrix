@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+
+    android:background="#757575"
+    android:orientation="vertical"
+    app:layout_constraintBottom_toBottomOf="parent"
+    app:layout_constraintEnd_toEndOf="parent"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintTop_toTopOf="parent"
+    app:layout_constraintVertical_bias="0.0">
+
+    <LinearLayout
+        android:layout_width="175dp"
+        android:layout_height="match_parent"
+        android:orientation="horizontal">
+
+        <com.skydoves.colorpickerview.ColorPickerView
+            android:id="@+id/colorPickerView"
+            android:layout_width="150dp"
+            android:layout_height="150dp">
+
+        </com.skydoves.colorpickerview.ColorPickerView>
+
+        <com.skydoves.colorpickerview.sliders.BrightnessSlideBar
+            android:id="@+id/brightnessSlider"
+            android:layout_width="150dp"
+            android:layout_height="18dp"
+            android:rotation="90"
+            android:translationX="-60dp"
+            android:translationY="66dp"
+            app:borderColor_BrightnessSlider="@android:color/darker_gray"
+            app:borderSize_BrightnessSlider="5"
+            app:selector_BrightnessSlider="@drawable/colorpickerview_wheel">
+
+        </com.skydoves.colorpickerview.sliders.BrightnessSlideBar>
+    </LinearLayout>
+
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="10dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/textView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="R:"
+            android:textSize="12sp" />
+
+        <EditText
+            android:id="@+id/redValueEditText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ems="0"
+            android:inputType="number"
+            android:text="255"
+            android:textSize="10sp" />
+
+        <TextView
+            android:id="@+id/textView2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="G:"
+            android:textSize="12sp" />
+
+        <EditText
+            android:id="@+id/greenValueEditText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ems="0"
+            android:inputType="number"
+            android:text="255"
+            android:textSize="10sp" />
+
+        <TextView
+            android:id="@+id/textView3"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="B:"
+            android:textSize="12sp" />
+
+        <EditText
+            android:id="@+id/blueValueEditText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ems="0"
+            android:inputType="number"
+            android:text="255"
+            android:textSize="10sp" />
+    </LinearLayout>
+
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <com.example.projectmatrix.views.ColorGroup
+        android:id="@+id/colorGroup"
+        android:layout_width="175dp"
+        android:layout_height="33dp"
+        android:layout_gravity="center"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <com.example.projectmatrix.views.ColorButton
+            android:id="@+id/colorButton"
+            android:layout_width="25dp"
+            android:layout_height="25dp"
+            android:background="@drawable/color_button_layer_list"
+            android:button="@null" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
+
+        <com.example.projectmatrix.views.ColorButton
+            android:id="@+id/colorButton2"
+            android:layout_width="25dp"
+            android:layout_height="25dp"
+            android:background="@drawable/color_button_layer_list"
+            android:button="@null" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
+
+        <com.example.projectmatrix.views.ColorButton
+            android:id="@+id/colorButton3"
+            android:layout_width="25dp"
+            android:layout_height="25dp"
+            android:background="@drawable/color_button_layer_list"
+            android:button="@null" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
+
+        <com.example.projectmatrix.views.ColorButton
+            android:id="@+id/colorButton4"
+            android:layout_width="25dp"
+            android:layout_height="25dp"
+            android:background="@drawable/color_button_layer_list"
+            android:button="@null" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
+
+        <com.example.projectmatrix.views.ColorButton
+            android:id="@+id/colorButton5"
+            android:layout_width="25dp"
+            android:layout_height="25dp"
+            android:background="@drawable/color_button_layer_list"
+            android:button="@null" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
+
+        <com.example.projectmatrix.views.ColorButton
+            android:id="@+id/colorButton6"
+            android:layout_width="25dp"
+            android:layout_height="25dp"
+            android:background="@drawable/color_button_layer_list"
+            android:button="@null" />
+
+    </com.example.projectmatrix.views.ColorGroup>
+
+</LinearLayout>
