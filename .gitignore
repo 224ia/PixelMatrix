@@ -1,0 +1,7 @@
+# PlatformIO
+ESP32/PixelESP32/.pio/
+
+# Android
+Android/ProjectMatrix/.idea/
+Android/ProjectMatrix/.gradle/
+Android/ProjectMatrix/**/build/

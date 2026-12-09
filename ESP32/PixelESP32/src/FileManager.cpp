@@ -448,7 +448,7 @@ void FileManager::sendFilesNameAndSize(WiFiClient& client) {
         static_cast<uint8_t>(length)
     };
 
-    uint8_t type = 0;
+    constexpr uint8_t type = 0;
     if (client.write(&type, 1) != 1) return;
 
     if (client.write(header, sizeof(header)) != sizeof(header)) return;
@@ -457,4 +457,59 @@ void FileManager::sendFilesNameAndSize(WiFiClient& client) {
         reinterpret_cast<const uint8_t*>(json.c_str()),
         length
     );
+}
+
+bool FileManager::sendFileData(WiFiClient &client, const String &path, const uint8_t fileType) {
+    const String fullPath = (fileType == 0 ? IMAGE_FOLDER_PATH : ANIM_FOLDER_PATH) + path;
+    if (!LittleFS.exists(fullPath)) {
+        Serial.print("No such file: ");
+        Serial.println(fullPath);
+        return false;
+    }
+
+    File file = LittleFS.open(fullPath, "r");
+    if (!file) {
+        Serial.print("Failed to open file: ");
+        Serial.println(fullPath);
+        return false;
+    }
+
+    const uint32_t size = file.size();
+
+    constexpr uint8_t type = 1;
+    if (client.write(&type, 1) != 1) {
+        Serial.println("Failed to send type data");
+        file.close();
+        return false;
+    }
+
+    const uint8_t sizeBytes[4] = {
+        static_cast<uint8_t>(size >> 24),
+        static_cast<uint8_t>(size >> 16),
+        static_cast<uint8_t>(size >> 8),
+        static_cast<uint8_t>(size)
+    };
+    if (client.write(sizeBytes, sizeof(sizeBytes)) != sizeof(sizeBytes)) {
+        Serial.println("Failed to send size data");
+        file.close();
+        return false;
+    }
+
+    uint8_t buf[512];
+    while (file.position() < size) {
+        const size_t bytesRead = file.read(buf, sizeof(buf));
+        if (bytesRead == 0) {
+            Serial.println("Failed to read file");
+            file.close();
+            return false;
+        }
+        if (client.write(buf, bytesRead) != bytesRead) {
+            Serial.println("Failed to send data");
+            file.close();
+            return false;
+        }
+    }
+
+    file.close();
+    return true;
 }

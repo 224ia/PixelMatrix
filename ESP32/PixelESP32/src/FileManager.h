@@ -62,6 +62,7 @@ public:
     static void animationUpload(WiFiClient &client);
     static bool deleteFile(const String &path, uint8_t fileType);
     static void sendFilesNameAndSize(WiFiClient &client);
+    static bool sendFileData(WiFiClient &client, const String &path, uint8_t fileType);
 };
 
 #endif //PIXELESP32_FILEMANAGER_H

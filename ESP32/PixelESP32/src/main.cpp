@@ -161,7 +161,7 @@ static void handleClient() {
             break;
         }
         case 6: {
-            // Use saved file: type + + operation type (1 byte) + fileType (1 byte) + name length (2 bytes) + name (name lengths bytes)
+            // Operate saved file: type + operation type (1 byte) + fileType (1 byte) + name length (2 bytes) + name (name lengths bytes)
             uint8_t operationType;
             if (client.readBytes(&operationType, 1) != 1) {
                 client.stop();
@@ -180,21 +180,33 @@ static void handleClient() {
                 return;
             }
 
-            if (operationType == 1) {
-                if (FileManager::deleteFile(path, fileType)) {
-                    FastLED.clear();
+            switch (operationType) {
+                case 0: {
+                    if (fileType == 0) {
+                        // Image
+                        const uint8_t* image = FileManager::imageLoad(path);
+                        showFrame(image);
+                    } else if (fileType == 1) {
+                        // Animation
+                        FileManager::openAnimation(path);
+                    }
+                    break;
                 }
-            } else {
-                if (fileType == 0) {
-                    // Image
-                    const uint8_t* image = FileManager::imageLoad(path);
-                    showFrame(image);
-                } else if (fileType == 1) {
-                    // Animation
-                    FileManager::openAnimation(path);
+                case 1: {
+                    if (FileManager::deleteFile(path, fileType)) {
+                        FastLED.clear();
+                    }
+                }
+                case 2: {
+                    if (!FileManager::sendFileData(client, path, fileType)) {
+                        client.stop();
+                    }
+                }
+                default: {
+                    Serial.println("Unknown operation type");
+                    break;
                 }
             }
-
             break;
         }
         default:
@@ -216,9 +228,8 @@ void loop() {
 
     if (wifiManager.isConnected()) {
         handleClient();
-
-        const uint8_t* curFrame = FileManager::playAnim();
-
-        showFrame(curFrame);
     }
+
+    const uint8_t* curFrame = FileManager::playAnim();
+    showFrame(curFrame);
 }
