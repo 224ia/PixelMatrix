@@ -46,7 +46,7 @@ public class AnimationController {
         frames = new ArrayList<>();
 
         Button addFrameButton = activity.findViewById(R.id.addFrameButton);
-        addFrameButton.setOnClickListener(v -> addFrame());
+        addFrameButton.setOnClickListener(v -> addFrame(null));
 
         sendAnimationButton = activity.findViewById(R.id.sendAnimationButton);
 
@@ -95,12 +95,16 @@ public class AnimationController {
         sendAnimationButton.setOnClickListener(listener);
     }
 
-    public void addFrame() {
-        int[] matrixColors = paintPanel.getMatrixColors();
-        byte[] frame = MatrixConverter.convertMatrixToByteArray(matrixColors);
+    public void addFrame(Frame frame) {
+        if (frame == null) {
+            int[] matrixColors = paintPanel.getMatrixColors();
+            byte[] frameBytes = MatrixConverter.convertMatrixToByteArray(matrixColors);
 
-        Bitmap bitmap = MatrixConverter.createBitmapFromIntArray(matrixColors, 16);
-        frames.add(new Frame(matrixColors, frame, bitmap, 200));
+            Bitmap bitmap = MatrixConverter.createBitmapFromIntArray(matrixColors, 256);
+            frames.add(new Frame(matrixColors, frameBytes, bitmap, 200));
+        } else {
+            frames.add(frame);
+        }
 
         adapter.notifyItemChanged(frames.size() - 1);
     }
@@ -110,6 +114,8 @@ public class AnimationController {
 
         byte[] nameBytes = name.getBytes(StandardCharsets.UTF_8);
         int len = nameBytes.length;
+
+        int framesCount = frames.size();
 
         int dataLen = 0;
         dataLen += 2; // Name length
@@ -126,7 +132,7 @@ public class AnimationController {
         System.arraycopy(nameBytes, 0, data, i, len);
         i += len;
 
-        data[i++] = (byte) frames.size();
+        data[i++] = (byte) framesCount;
 
         for (Frame frame : frames) {
             data[i++] = (byte) ((frame.delay >> 8) & 0xFF);
@@ -136,6 +142,7 @@ public class AnimationController {
             i += frameSize;
         }
         frames.clear();
+        adapter.notifyItemRangeRemoved(0, framesCount);
 
         tcpClientManager.sendBytes(2, data);
     }

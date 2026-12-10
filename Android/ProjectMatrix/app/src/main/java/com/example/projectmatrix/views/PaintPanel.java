@@ -256,6 +256,11 @@ public class PaintPanel extends View {
 
         actionManager.execute(this.matrixColors, matrixColors);
     }
+    public void setMatrixColorsWithoutDrawing(int[] matrixColors) {
+        if (matrixColors.length != this.matrixColors.length) return;
+
+        actionManager.execute(this.matrixColors, matrixColors, false);
+    }
 
     public void setPaintColor(int color) {
         paintColor = color;

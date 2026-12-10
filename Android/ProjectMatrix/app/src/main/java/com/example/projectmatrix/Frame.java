@@ -14,4 +14,11 @@ public class Frame {
         this.byteArray = byteArray;
         this.delay = delay;
     }
+
+    public Frame(int[] pixels, byte[] byteArray, Bitmap bitmap) {
+        this.pixels = pixels;
+        this.bitmap = bitmap;
+        this.byteArray = byteArray;
+        this.delay = -1;
+    }
 }

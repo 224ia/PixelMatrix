@@ -160,10 +160,12 @@ public class ConfigurationController {
             String ip = status.substring(status.indexOf(":") + 1).trim();
             Log.d(TAG, "Local ip: " + ip);
 
-            pref.edit()
-                    .putString("ssid", ssidSent)
-                    .putString("password", passwordSent)
-                    .apply();
+            if (!ssidSent.isBlank() && !passwordSent.isBlank()) {
+                pref.edit()
+                        .putString("ssid", ssidSent)
+                        .putString("password", passwordSent)
+                        .apply();
+            }
             ssidSent = null;
             passwordSent = null;
 

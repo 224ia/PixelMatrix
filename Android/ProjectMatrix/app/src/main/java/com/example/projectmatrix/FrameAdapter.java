@@ -32,8 +32,7 @@ public class FrameAdapter extends RecyclerView.Adapter<FrameAdapter.FrameViewHol
 
     @NonNull
     @Override
-    public FrameViewHolder onCreateViewHolder(
-            @NonNull ViewGroup parent, int viewType) {
+    public FrameViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
 
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_frame, parent, false);
@@ -46,7 +45,7 @@ public class FrameAdapter extends RecyclerView.Adapter<FrameAdapter.FrameViewHol
         Frame frame = frames.get(position);
 
         holder.image.setImageBitmap(frame.bitmap);
-        holder.delay.setText("200");
+        holder.delay.setText(String.valueOf(frame.delay));
 
         holder.itemView.setOnClickListener(v -> {
             if (clickCallback != null) clickCallback.accept(frame);

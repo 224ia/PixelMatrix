@@ -5,6 +5,8 @@ import android.util.Log;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.lang.annotation.Target;
 import java.net.Socket;
 import java.util.Objects;
 import java.util.concurrent.ExecutorService;
@@ -89,36 +91,46 @@ public class TcpClientManager {
         });
     }
 
-    public void receiveBytes(Consumer<byte[]> callback) {
-        Thread receiveThread = new Thread(() -> {
+    public void receiveBytes(int requiredType, Consumer<byte[]> callback) {
+        networkExecutor.execute(() -> {
             try {
-                int type = in.readUnsignedByte();
-                switch (type) {
-                    case 0: {
-                        // Got JSON with names and sizes
-                        int length = in.readInt();
-                        if (length < 0 || length > (1L << 16)) {
-                            throw new IOException("Invalid JSON length");
-                        }
-                        byte[] data = new byte[length];
-                        in.readFully(data);
-
-                        if (callback != null) callback.accept(data);
-
-                        break;
-                    }
+                if (socket == null || socket.isClosed() || out == null || in == null) {
+                    connect();
                 }
+
+                while (true) {
+                    int type = in.readUnsignedByte();
+                    int length = in.readInt();
+
+                    if (length < 0 || length > (1 << 16)) {
+                        throw new IOException("Invalid message length: " + length);
+                    }
+
+                    byte[] data = new byte[length];
+                    in.readFully(data);
+
+                    if (type == requiredType) {
+                        callback.accept(data);
+                        return;
+                    }
+
+                    Log.d(TAG, "Skipped message type: " + type);
+                }
+
             } catch (IOException e) {
-                Log.e(TAG, Objects.requireNonNull(e.getMessage()));
+                Log.e(TAG, "Receive failed", e);
+                closeQuietly();
             }
         });
-        receiveThread.start();
     }
 
     public void closeQuietly() {
         try {
             if (out != null) out.close();
-            if (in != null) in.close();
+            if (in != null) {
+                in.close();
+                Log.d(TAG, "Closing");
+            }
             if (socket != null && !socket.isClosed()) socket.close();
         } catch (IOException ignored) {}
         out = null;

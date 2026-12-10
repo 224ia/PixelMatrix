@@ -248,6 +248,6 @@ public class MainActivity extends AppCompatActivity {
         imageController = new ImageController(this, paintPanel, tcpClientManager);
         animationController = new AnimationController(this, paintPanel, tcpClientManager);
         configurationController = new ConfigurationController(this, bleManager);
-        fileViewerController = new FileViewerController(this, tcpClientManager);
+        fileViewerController = new FileViewerController(this, tcpClientManager, animationController, paintPanel);
     }
 }
