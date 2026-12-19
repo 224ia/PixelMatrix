@@ -1,8 +1,10 @@
 package com.example.projectmatrix;
 
 import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -22,6 +24,9 @@ public class FrameAdapter extends RecyclerView.Adapter<FrameAdapter.FrameViewHol
 
     private Consumer<Frame> clickCallback;
 
+    private static final int selectedColor = Color.parseColor("#80383838");
+    private View selectedView;
+
     public void setClickCallback(Consumer<Frame> clickCallback) {
         this.clickCallback = clickCallback;
     }
@@ -33,7 +38,6 @@ public class FrameAdapter extends RecyclerView.Adapter<FrameAdapter.FrameViewHol
     @NonNull
     @Override
     public FrameViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_frame, parent, false);
 
@@ -49,6 +53,9 @@ public class FrameAdapter extends RecyclerView.Adapter<FrameAdapter.FrameViewHol
 
         holder.itemView.setOnClickListener(v -> {
             if (clickCallback != null) clickCallback.accept(frame);
+            if (selectedView != null) selectedView.setBackground(null);
+            holder.itemView.setBackgroundColor(selectedColor);
+            selectedView = holder.itemView;
         });
 
         holder.delay.addTextChangedListener(new TextWatcher() {

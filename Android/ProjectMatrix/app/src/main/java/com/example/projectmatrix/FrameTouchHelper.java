@@ -1,9 +1,6 @@
 package com.example.projectmatrix;
 
-import android.util.Log;
-
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -11,7 +8,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 
 public class FrameTouchHelper extends ItemTouchHelper.Callback {
-
     private final FrameAdapter adapter;
     private final ArrayList<Frame> frames;
 

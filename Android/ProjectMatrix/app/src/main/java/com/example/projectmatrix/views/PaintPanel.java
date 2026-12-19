@@ -31,6 +31,7 @@ public class PaintPanel extends View {
 
     private OnAfterPipetteUseListener listener;
 
+    @FunctionalInterface
     public interface OnMatrixChangedListener {
         void onMatrixChanged(int[] colors);
     }
@@ -214,7 +215,7 @@ public class PaintPanel extends View {
                     }
                 }
                 break;
-            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL:
                 if (isDown) {
                     isDown = false;
 

@@ -36,6 +36,7 @@ public class AnimationController {
     private final FrameAdapter adapter;
 
     private final ArrayList<Frame> frames;
+    private Frame curFrame;
 
     private final int PIXEL_COUNT = 16;
 
@@ -55,7 +56,10 @@ public class AnimationController {
         RecyclerView recyclerView = animFrames.findViewById(R.id.recyclerView);
 
         adapter = new FrameAdapter(frames);
-        adapter.setClickCallback(frame -> paintPanel.setMatrixColors(frame.pixels));
+        adapter.setClickCallback(frame -> {
+            paintPanel.setMatrixColors(frame.pixels);
+            curFrame = frame;
+        });
 
         recyclerView.setAdapter(adapter);
         recyclerView.setLayoutManager(
@@ -75,9 +79,7 @@ public class AnimationController {
                 true
         );
 
-        animFramesPopup.setBackgroundDrawable(
-                new ColorDrawable(Color.TRANSPARENT)
-        );
+        animFramesPopup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
 
         animFramesPopup.setElevation(12f);
 
@@ -142,6 +144,7 @@ public class AnimationController {
             i += frameSize;
         }
         frames.clear();
+        curFrame = null;
         adapter.notifyItemRangeRemoved(0, framesCount);
 
         tcpClientManager.sendBytes(2, data);
