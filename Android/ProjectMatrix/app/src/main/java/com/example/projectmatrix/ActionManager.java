@@ -82,6 +82,13 @@ public class ActionManager {
         }
     }
 
+    public boolean canUndo() {
+        return !undoStack.empty();
+    }
+    public boolean canRedo() {
+        return !redoStack.empty();
+    }
+
     public void setOnExecuteOrUndoListener(OnExecuteOrUndoListener listener) {
         this.listener = listener;
     }

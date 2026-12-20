@@ -71,4 +71,31 @@ public class MatrixConverter {
 
         return bitmap;
     }
+
+    public static int[] bitmapToMatrix(Bitmap src, int n) {
+        int w = src.getWidth(), h = src.getHeight();
+        int[] px = new int[w * h];
+        src.getPixels(px, 0, w, 0, 0, w, h);
+
+        int[] out = new int[n * n];
+        for (int y = 0; y < n; y++) {
+            for (int x = 0; x < n; x++) {
+                int x0 = x * w / n, x1 = Math.max(x0 + 1, (x + 1) * w / n);
+                int y0 = y * h / n, y1 = Math.max(y0 + 1, (y + 1) * h / n);
+                long r = 0, g = 0, b = 0;
+                for (int yy = y0; yy < y1; yy++) {
+                    for (int xx = x0; xx < x1; xx++) {
+                        int c = px[yy * w + xx];
+                        int a = c >>> 24;
+                        r += (long) Color.red(c) * a / 255;
+                        g += (long) Color.green(c) * a / 255;
+                        b += (long) Color.blue(c) * a / 255;
+                    }
+                }
+                int cnt = (x1 - x0) * (y1 - y0);
+                out[y * n + x] = Color.rgb((int) (r / cnt), (int) (g / cnt), (int) (b / cnt));
+            }
+        }
+        return out;
+    }
 }

@@ -13,8 +13,10 @@ import android.widget.SeekBar;
 import com.example.projectmatrix.views.PaintPanel;
 import com.example.projectmatrix.R;
 
+import java.util.function.Consumer;
+
 public class PaintSizeController {
-    public PaintSizeController(Activity activity, PaintPanel paintPanel) {
+    public PaintSizeController(Activity activity, Consumer<Integer> callback) {
         View sizePopupView = activity.getLayoutInflater().inflate(R.layout.size_poput_layout, null);
 
         SeekBar sizeSlider = sizePopupView.findViewById(R.id.sizeSlider);
@@ -40,7 +42,7 @@ public class PaintSizeController {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                 if (!fromUser) return;
-                paintPanel.setPaintSize(progress + 1);
+                callback.accept(progress + 1);
                 sizeValueText.setText(String.valueOf(progress + 1));
                 sizeButton.setText(progress + 1 + "px");
             }
@@ -62,7 +64,7 @@ public class PaintSizeController {
             public void afterTextChanged(Editable s) {
                 if (s.length() == 0) return;
                 int value = Integer.parseInt(s.toString());
-                paintPanel.setPaintSize(value);
+                callback.accept(value);
                 sizeSlider.setProgress(value - 1);
                 sizeButton.setText(value + "px");
             }

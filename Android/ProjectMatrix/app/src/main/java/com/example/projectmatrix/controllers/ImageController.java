@@ -27,6 +27,7 @@ import com.example.projectmatrix.MatrixConverter;
 import com.example.projectmatrix.network.TcpClientManager;
 import com.example.projectmatrix.views.PaintPanel;
 import com.example.projectmatrix.R;
+import com.example.projectmatrix.views.PixelEditor;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -36,11 +37,14 @@ import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 public class ImageController {
     private final ComponentActivity activity;
-    private final PaintPanel paintPanel;
-    private final TcpClientManager tcpClientManager;
+
+    private final Consumer<int[]> onImageLoaded;
+    private final Supplier<int[]> pixelsSource;
 
     private final Button sendImageButton;
 
@@ -53,10 +57,10 @@ public class ImageController {
 
     private int size = 16;
 
-    public ImageController(ComponentActivity activity, PaintPanel paintPanel, TcpClientManager tcpClientManager) {
+    public ImageController(ComponentActivity activity, Consumer<int[]> onImageLoaded, Supplier<int[]> pixelsSource) {
         this.activity = activity;
-        this.paintPanel = paintPanel;
-        this.tcpClientManager = tcpClientManager;
+        this.onImageLoaded = onImageLoaded;
+        this.pixelsSource = pixelsSource;
 
         fileChooserLauncher = registerFileChooserLauncher();
         createFileLauncher = registerCreateFileLauncher();
@@ -174,50 +178,16 @@ public class ImageController {
                     bitmap = BitmapFactory.decodeStream(inputStream);
                 }
             }
-            loadImage(bitmap);
+
+            int[] matrix = MatrixConverter.bitmapToMatrix(bitmap, PixelEditor.SIZE);
+            activity.runOnUiThread(() -> onImageLoaded.accept(matrix));
         } catch (Exception e) {
             Log.e("SelectFile", e.toString());
         }
     }
 
-    public void loadImage(Bitmap bitmap) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return;
-
-        float kWidth = (float) bitmap.getWidth() / 16;
-        float kHeight = (float) bitmap.getHeight() / 16;
-        if (kWidth < 1 || kHeight < 1) return;
-
-        int[] matrixColors = paintPanel.getMatrixColors();
-        int[] imageMatrix = new int[matrixColors.length];
-
-        for (int y = 0; y < 16; y++) {
-            for (int x = 0; x < 16; x++) {
-                float r = 0, g = 0, b = 0;
-                int xStart = Math.round(x * kWidth), xEnd = Math.round((x + 1) * kWidth);
-                int yStart = Math.round(y * kHeight), yEnd = Math.round((y + 1) * kHeight);
-                for (int x1 = xStart; x1 < xEnd; x1++) {
-                    for (int y1 = yStart; y1 < yEnd; y1++) {
-                        Color color = bitmap.getColor(x1, y1);
-                        r += color.red();
-                        g += color.green();
-                        b += color.blue();
-                    }
-                }
-                int kPixel = (xEnd - xStart) * (yEnd - yStart);
-                r /= kPixel;
-                g /= kPixel;
-                b /= kPixel;
-
-                int color = Color.rgb(r, g, b);
-                imageMatrix[y * PIXEL_COUNT + x] = color;
-            }
-        }
-
-        paintPanel.setMatrixColors(imageMatrix);
-    }
-
     public void saveImage(OutputStream stream, int size) {
-        Bitmap bitmap = MatrixConverter.createBitmapFromIntArray(paintPanel.getMatrixColors(), size);
+        Bitmap bitmap = MatrixConverter.createBitmapFromIntArray(pixelsSource.get(), size);
         bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream);
         try {
             stream.close();
@@ -226,21 +196,21 @@ public class ImageController {
         }
     }
 
-    public void sendImage(String name) {
-        byte[] nameBytes = name.getBytes(StandardCharsets.UTF_8);
-        int len = nameBytes.length;
-
-        byte[] matrix = MatrixConverter.convertMatrixToByteArray(paintPanel.getMatrixColors());
-
-        byte[] data = new byte[2 + len + matrix.length];
-
-        data[0] = (byte) ((len >> 8) & 0xFF);
-        data[1] = (byte) (len & 0xFF);
-
-        System.arraycopy(nameBytes, 0, data, 2, len);
-
-        System.arraycopy(matrix, 0, data, 2 + len, matrix.length);
-
-        tcpClientManager.sendBytes(1, data);
-    }
+//    public void sendImage(String name) {
+//        byte[] nameBytes = name.getBytes(StandardCharsets.UTF_8);
+//        int len = nameBytes.length;
+//
+//        byte[] matrix = MatrixConverter.convertMatrixToByteArray(paintPanel.getMatrixColors());
+//
+//        byte[] data = new byte[2 + len + matrix.length];
+//
+//        data[0] = (byte) ((len >> 8) & 0xFF);
+//        data[1] = (byte) (len & 0xFF);
+//
+//        System.arraycopy(nameBytes, 0, data, 2, len);
+//
+//        System.arraycopy(matrix, 0, data, 2 + len, matrix.length);
+//
+//        tcpClientManager.sendBytes(1, data);
+//    }
 }

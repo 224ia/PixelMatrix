@@ -18,9 +18,9 @@ import com.skydoves.colorpickerview.ColorPickerView;
 import com.skydoves.colorpickerview.listeners.ColorListener;
 import com.skydoves.colorpickerview.sliders.BrightnessSlideBar;
 
-public class ColorPickerController {
-    private final PaintPanel paintPanel;
+import java.util.function.Consumer;
 
+public class ColorPickerController {
     private final ColorPickerView colorWheel;
     private final ColorGroup colorGroup;
     private final ImageButton colorButton;
@@ -28,8 +28,10 @@ public class ColorPickerController {
     private final EditText greenValueEditText;
     private final EditText blueValueEditText;
 
-    public ColorPickerController(Activity activity, PaintPanel paintPanel) {
-        this.paintPanel = paintPanel;
+    private final Consumer<Integer> setPaintColor;
+
+    public ColorPickerController(Activity activity, Consumer<Integer> callback) {
+        this.setPaintColor = callback;
 
         colorButton = activity.findViewById(R.id.colorButton);
         View popupView = activity.getLayoutInflater().inflate(R.layout.color_popup_layout, null);
@@ -54,7 +56,7 @@ public class ColorPickerController {
             greenValueEditText.setText(String.valueOf(Color.green(color)));
             blueValueEditText.setText(String.valueOf(Color.blue(color)));
 
-            paintPanel.setPaintColor(color);
+            setPaintColor.accept(color);
         });
 
         colorWheel.setColorListener((ColorListener) (color, fromUser) -> {
@@ -67,7 +69,7 @@ public class ColorPickerController {
             greenValueEditText.setText(String.valueOf(Color.green(color)));
             blueValueEditText.setText(String.valueOf(Color.blue(color)));
 
-            paintPanel.setPaintColor(color);
+            setPaintColor.accept(color);
         });
         BrightnessSlideBar brightnessSlideBar = popupView.findViewById(R.id.brightnessSlider);
         colorWheel.attachBrightnessSlider(brightnessSlideBar);
@@ -110,7 +112,7 @@ public class ColorPickerController {
                     colorWheel.selectByHsvColor(color);
                 } catch (IllegalAccessException ignored) {}
 
-                paintPanel.setPaintColor(color);
+                setPaintColor.accept(color);
             }
 
             @Override
@@ -125,7 +127,7 @@ public class ColorPickerController {
         };
     }
 
-    public void setColor(int color) {
+    public void render(int color) {
         colorButton.setBackgroundTintList(ColorStateList.valueOf(color));
 
         colorGroup.setColor(color);

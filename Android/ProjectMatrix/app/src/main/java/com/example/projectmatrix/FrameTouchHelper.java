@@ -6,14 +6,13 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.function.BiConsumer;
 
 public class FrameTouchHelper extends ItemTouchHelper.Callback {
-    private final FrameAdapter adapter;
-    private final ArrayList<Frame> frames;
+    private final BiConsumer<Integer, Integer> onMove;
 
-    public FrameTouchHelper(FrameAdapter adapter, ArrayList<Frame> frames) {
-        this.adapter = adapter;
-        this.frames = frames;
+    public FrameTouchHelper(BiConsumer<Integer, Integer> onMove) {
+        this.onMove = onMove;
     }
 
     @Override
@@ -36,13 +35,11 @@ public class FrameTouchHelper extends ItemTouchHelper.Callback {
         int from = source.getBindingAdapterPosition();
         int to = target.getBindingAdapterPosition();
 
-        if (from == RecyclerView.NO_POSITION ||
-                to == RecyclerView.NO_POSITION) {
+        if (from == RecyclerView.NO_POSITION || to == RecyclerView.NO_POSITION) {
             return false;
         }
 
-        Collections.swap(frames, from, to);
-        adapter.notifyItemMoved(from, to);
+        onMove.accept(from, to);
 
         return true;
     }

@@ -2,6 +2,7 @@ package com.example.projectmatrix;
 
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.graphics.drawable.BitmapDrawable;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
@@ -13,26 +14,41 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.projectmatrix.controllers.FrameList;
+
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.function.Consumer;
 
-public class FrameAdapter extends RecyclerView.Adapter<FrameAdapter.FrameViewHolder> {
+public class FrameAdapter extends ListAdapter<FrameAdapter.FrameItem, FrameAdapter.FrameViewHolder> {
+    public interface Callbacks {
+        void onSelected(int index);
+        void onDelayChanged(int index, int delay);
+    }
 
-    private final ArrayList<Frame> frames;
-
-    private Consumer<Frame> clickCallback;
+    private Callbacks callbacks;
 
     private static final int selectedColor = Color.parseColor("#80383838");
     private View selectedView;
 
-    public void setClickCallback(Consumer<Frame> clickCallback) {
-        this.clickCallback = clickCallback;
-    }
+    private static final DiffUtil.ItemCallback<FrameItem> DIFF = new DiffUtil.ItemCallback<>() {
+        @Override public boolean areItemsTheSame(@NonNull FrameItem a, @NonNull FrameItem b) {
+            return a.frame().id() == b.frame().id();
+        }
+        @Override public boolean areContentsTheSame(@NonNull FrameItem a, @NonNull FrameItem b) {
+            return a.selected() == b.selected()
+                    && a.frame().delay() == b.frame().delay()
+                    && Arrays.equals(a.frame().pixels(), b.frame().pixels());
+        }
+    };
 
-    public FrameAdapter(ArrayList<Frame> frames) {
-        this.frames = frames;
+    public FrameAdapter(Callbacks callbacks) {
+        super(DIFF);
+        this.callbacks = callbacks;
     }
 
     @NonNull
@@ -41,58 +57,67 @@ public class FrameAdapter extends RecyclerView.Adapter<FrameAdapter.FrameViewHol
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_frame, parent, false);
 
-        return new FrameViewHolder(view);
+        return new FrameViewHolder(view, callbacks);
     }
 
     @Override
     public void onBindViewHolder(@NonNull FrameViewHolder holder, int position) {
-        Frame frame = frames.get(position);
-
-        holder.image.setImageBitmap(frame.bitmap);
-        holder.delay.setText(String.valueOf(frame.delay));
-
-        holder.itemView.setOnClickListener(v -> {
-            if (clickCallback != null) clickCallback.accept(frame);
-            if (selectedView != null) selectedView.setBackground(null);
-            holder.itemView.setBackgroundColor(selectedColor);
-            selectedView = holder.itemView;
-        });
-
-        holder.delay.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void afterTextChanged(Editable s) {
-                if (s.length() == 0) return;
-                frame.delay = Integer.parseInt(s.toString());
-            }
-
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-
-            }
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-
-            }
-        });
+        holder.bind(getItem(position));
     }
 
-    @Override
-    public int getItemCount() {
-        return frames.size();
-    }
+    public record FrameItem(Frame frame, boolean selected) {}
 
     static class FrameViewHolder extends RecyclerView.ViewHolder {
         View itemView;
         ImageView image;
         EditText delay;
 
-        public FrameViewHolder(@NonNull View itemView) {
+        public FrameViewHolder(@NonNull View itemView, Callbacks callbacks) {
             super(itemView);
 
             this.itemView = itemView;
             image = itemView.findViewById(R.id.frameImage);
             delay = itemView.findViewById(R.id.delayEditText);
+
+            itemView.setOnClickListener(v -> {
+                int p = getBindingAdapterPosition();
+                if (p != RecyclerView.NO_POSITION) callbacks.onSelected(p);
+            });
+
+            delay.addTextChangedListener(new TextWatcher() {
+                @Override
+                public void afterTextChanged(Editable s) {
+                    if (s.length() == 0) return;
+                    int p = getBindingAdapterPosition();
+                    if (p != RecyclerView.NO_POSITION) callbacks.onSelected(p);
+                    callbacks.onDelayChanged(p, Integer.parseInt(s.toString()));
+                }
+
+                @Override
+                public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+
+                }
+
+                @Override
+                public void onTextChanged(CharSequence s, int start, int before, int count) {
+
+                }
+            });
+        }
+
+        void bind(FrameItem item) {
+            Bitmap bitmap = Bitmap.createBitmap(item.frame.pixels(), 16, 16, Bitmap.Config.ARGB_8888);
+            BitmapDrawable drawable = new BitmapDrawable(itemView.getResources(), bitmap);
+            drawable.setFilterBitmap(false);
+            image.setImageDrawable(drawable);
+
+            delay.setText(String.valueOf(item.frame.delay()));
+
+            if (item.selected) {
+                itemView.setBackgroundColor(selectedColor);
+            } else {
+                itemView.setBackground(null);
+            }
         }
     }
 }

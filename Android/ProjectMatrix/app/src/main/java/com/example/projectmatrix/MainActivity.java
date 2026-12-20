@@ -29,6 +29,7 @@ import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -36,6 +37,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.projectmatrix.controllers.AnimationController;
 import com.example.projectmatrix.controllers.ColorPickerController;
 import com.example.projectmatrix.controllers.ConfigurationController;
+import com.example.projectmatrix.controllers.EditorViewModel;
 import com.example.projectmatrix.controllers.FileViewerController;
 import com.example.projectmatrix.controllers.ImageController;
 import com.example.projectmatrix.controllers.PaintSizeController;
@@ -43,6 +45,7 @@ import com.example.projectmatrix.controllers.ToolBarController;
 import com.example.projectmatrix.network.BLEManager;
 import com.example.projectmatrix.network.TcpClientManager;
 import com.example.projectmatrix.views.PaintPanel;
+import com.example.projectmatrix.views.PixelEditor;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -53,6 +56,8 @@ public class MainActivity extends AppCompatActivity {
             new ActivityResultContracts.RequestMultiplePermissions(),
             isGranted -> {}
     );
+
+    private EditorViewModel vm;
 
     private TcpClientManager tcpClientManager;
     private BLEManager bleManager;
@@ -88,15 +93,22 @@ public class MainActivity extends AppCompatActivity {
         gainPermissions();
         initializeNetwork();
 
+        vm = new ViewModelProvider(this).get(EditorViewModel.class);
+
         paintPanel = findViewById(R.id.paintPanel);
-        paintPanel.setOnMatrixChanged(colors ->
-                tcpClientManager.sendBytes(0, MatrixConverter.convertMatrixToByteArray(colors)));
 
         initializeControllers();
 
-        paintPanel.setOnAfterPipetteUse(color -> {
-            colorPickerController.setColor(color);
-            toolBarController.toggleButton(PaintPanel.PaintModes.PENCIL);
+        paintPanel.setPaintListener(new PaintPanel.PaintListener() {
+            @Override public void onDown(int x, int y) { vm.down(x, y); }
+            @Override public void onMove(int x, int y) { vm.move(x, y); }
+            @Override public void onUp() { vm.up(); }
+        });
+
+        vm.getState().observe(this, s -> {
+            paintPanel.render(s.pixels());
+            colorPickerController.render(s.color());
+            toolBarController.render(s.canUndo(), s.canRedo(), s.paintMode());
         });
 
         bleManager.setOnDeviceFound(s -> configurationController.setDeviceName(s));
@@ -166,9 +178,9 @@ public class MainActivity extends AppCompatActivity {
 
         sendButton.setOnClickListener(v -> {
             if (isImage) {
-                imageController.sendImage(name);
+                vm.sendImage(name);
             } else if (isAnim) {
-                animationController.sendAnimation(name);
+                vm.sendAnimation(name);
             }
 
             if (sendMenuPopup.isShowing()) {
@@ -242,11 +254,23 @@ public class MainActivity extends AppCompatActivity {
 
     @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
     private void initializeControllers() {
-        colorPickerController = new ColorPickerController(this, paintPanel);
-        toolBarController = new ToolBarController(this, paintPanel);
-        paintSizeController = new PaintSizeController(this, paintPanel);
-        imageController = new ImageController(this, paintPanel, tcpClientManager);
-        animationController = new AnimationController(this, paintPanel, tcpClientManager);
+        colorPickerController = new ColorPickerController(this, color -> vm.setPaintColor(color));
+        toolBarController = new ToolBarController(this, new ToolBarController.Actions() {
+            @Override public void onToolSelected(PixelEditor.PaintModes paintMode) { vm.setPaintMode(paintMode); }
+            @Override public void onUndo() { vm.undo(); }
+            @Override public void onRedo() { vm.redo(); }
+            @Override public void onClear(boolean send) { vm.clear(send); }
+        });
+        paintSizeController = new PaintSizeController(this, size -> vm.setPaintSize(size));
+        imageController = new ImageController(this,
+                pixels -> vm.setPixels(pixels, true),
+                vm::getPixels);
+        animationController = new AnimationController(this, new AnimationController.Animation() {
+            @Override public void addFrame() { vm.addFrame(); }
+            @Override public void onFrameSelected(int index) { vm.selectFrame(index); }
+            @Override public void onDelayChanged(int index, int delay) { vm.changeFrameDelay(index, delay); }
+            @Override public void onMove(int from, int to) { vm.moveFrame(from, to); }
+        });
         configurationController = new ConfigurationController(this, bleManager);
         fileViewerController = new FileViewerController(this, tcpClientManager, animationController, paintPanel);
     }
