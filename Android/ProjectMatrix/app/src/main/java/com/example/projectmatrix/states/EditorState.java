@@ -1,7 +1,7 @@
-package com.example.projectmatrix.controllers;
+package com.example.projectmatrix.states;
 
-import com.example.projectmatrix.Frame;
-import com.example.projectmatrix.views.PixelEditor;
+import com.example.projectmatrix.records.Frame;
+import com.example.projectmatrix.main.PixelEditor;
 
 import java.util.List;
 

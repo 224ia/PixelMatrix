@@ -1,11 +1,9 @@
-package com.example.projectmatrix;
+package com.example.projectmatrix.views.frame_adapter;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.RecyclerView;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.function.BiConsumer;
 
 public class FrameTouchHelper extends ItemTouchHelper.Callback {

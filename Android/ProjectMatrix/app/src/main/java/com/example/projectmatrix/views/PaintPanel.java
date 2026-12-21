@@ -6,14 +6,14 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.util.AttributeSet;
-import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.example.projectmatrix.ActionManager;
+import com.example.projectmatrix.states.EditorState;
+import com.example.projectmatrix.main.PixelEditor;
 
 import java.util.Arrays;
 
@@ -113,9 +113,10 @@ public class PaintPanel extends View {
         return true;
     }
 
-    public void render(int[] matrixColors) {
-        if (matrixColors.length != this.matrixColors.length) return;
-        this.matrixColors = matrixColors;
+    public void render(EditorState s) {
+        int[] pixels = s.pixels();
+        if (pixels.length != this.matrixColors.length) return;
+        this.matrixColors = pixels;
         invalidate();
     }
 

@@ -11,8 +11,8 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.PopupWindow;
 
+import com.example.projectmatrix.states.EditorState;
 import com.example.projectmatrix.views.ColorGroup;
-import com.example.projectmatrix.views.PaintPanel;
 import com.example.projectmatrix.R;
 import com.skydoves.colorpickerview.ColorPickerView;
 import com.skydoves.colorpickerview.listeners.ColorListener;
@@ -127,7 +127,9 @@ public class ColorPickerController {
         };
     }
 
-    public void render(int color) {
+    public void render(EditorState s) {
+        int color = s.color();
+
         colorButton.setBackgroundTintList(ColorStateList.valueOf(color));
 
         colorGroup.setColor(color);

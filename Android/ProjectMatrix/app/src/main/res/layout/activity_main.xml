@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    tools:context=".MainActivity">
+    tools:context=".main.MainActivity">
 
     <com.example.projectmatrix.views.PaintPanel
         android:id="@+id/paintPanel"
@@ -253,7 +253,7 @@
     </LinearLayout>
 
     <Button
-        android:id="@+id/specialButton"
+        android:id="@+id/openFramesList"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Button"

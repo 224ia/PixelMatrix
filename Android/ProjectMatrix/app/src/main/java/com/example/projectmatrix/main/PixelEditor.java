@@ -1,8 +1,8 @@
-package com.example.projectmatrix.views;
+package com.example.projectmatrix.main;
 
 import android.graphics.Color;
 
-import com.example.projectmatrix.ActionManager;
+import com.example.projectmatrix.controllers.ActionManager;
 
 import java.util.Arrays;
 
@@ -25,7 +25,7 @@ public class PixelEditor {
 
     private int[] matrixColors;
     private int[] matrixBeforePaint;
-    private ActionManager actionManager;
+    private final ActionManager actionManager = new ActionManager(null);
     private boolean actionSendUpdate;
 
     public PixelEditor() {
@@ -77,12 +77,6 @@ public class PixelEditor {
         }
 
         actionManager.execute(matrixColors, newMatrix);
-    }
-
-    public void setOnActionStackChanged(ActionManager.OnStackChangedListener listener) {
-        actionManager = new ActionManager(listener);
-
-
     }
 
     private boolean paintPixel(int x, int y) {

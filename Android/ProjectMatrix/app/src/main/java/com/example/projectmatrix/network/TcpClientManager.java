@@ -1,14 +1,15 @@
 package com.example.projectmatrix.network;
 
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
+
+import com.example.projectmatrix.network.enums.ProtocolTypes;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.lang.annotation.Target;
 import java.net.Socket;
-import java.util.Objects;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
@@ -23,6 +24,8 @@ public class TcpClientManager {
     private final int savedPort;
 
     private final ExecutorService networkExecutor = Executors.newSingleThreadExecutor();
+
+    private final Handler main = new Handler(Looper.getMainLooper());
 
     public TcpClientManager(final String host, final int port) {
         this.savedHost = host;
@@ -62,8 +65,8 @@ public class TcpClientManager {
         Log.d(TAG, "Connected!");
     }
 
-    public void sendBytes(final int type, final byte[] data) {
-        if (type < 0 || type > 255) return;
+    public void sendBytes(final ProtocolTypes type, final byte[] data) {
+        if (type.type < 0 || type.type > 255) return;
 
         networkExecutor.execute(() -> {
             for (int attempt = 0; attempt < 2; attempt++) {
@@ -72,7 +75,7 @@ public class TcpClientManager {
                         connect();
                     }
 
-                    out.writeByte(type);
+                    out.writeByte(type.type);
                     if (data != null && data.length != 0) {
                         byte[] copy = data.clone();
                         out.write(copy);
@@ -91,34 +94,45 @@ public class TcpClientManager {
         });
     }
 
-    public void receiveBytes(int requiredType, Consumer<byte[]> callback) {
+    private byte[] receiveBytes(int requiredType) {
+        try {
+            while (true) {
+                int type = in.readUnsignedByte();
+                int length = in.readInt();
+
+                if (length < 0 || length > (1 << 16)) {
+                    Log.w(TAG, "Invalid message length: " + length);
+                }
+
+                byte[] data = new byte[length];
+                in.readFully(data);
+
+                if (type == requiredType) {
+                    return data;
+                }
+
+                Log.d(TAG, "Skipped message type: " + type);
+            }
+        } catch (IOException e) {
+            Log.e(TAG, "Receive failed", e);
+            closeQuietly();
+        }
+        return null;
+    }
+
+    public void request(ProtocolTypes type, byte[] payload, int requiredType, Consumer<byte[]> callback) {
+        if (type.type < 0 || type.type >= 255) return;
+
         networkExecutor.execute(() -> {
             try {
                 if (socket == null || socket.isClosed() || out == null || in == null) {
                     connect();
                 }
-
-                while (true) {
-                    int type = in.readUnsignedByte();
-                    int length = in.readInt();
-
-                    if (length < 0 || length > (1 << 16)) {
-                        throw new IOException("Invalid message length: " + length);
-                    }
-
-                    byte[] data = new byte[length];
-                    in.readFully(data);
-
-                    if (type == requiredType) {
-                        callback.accept(data);
-                        return;
-                    }
-
-                    Log.d(TAG, "Skipped message type: " + type);
-                }
-
+                sendBytes(type, payload);
+                byte[] received = receiveBytes(requiredType);
+                main.post(() -> callback.accept(received));
             } catch (IOException e) {
-                Log.e(TAG, "Receive failed", e);
+                Log.e(TAG, "Network error", e);
                 closeQuietly();
             }
         });

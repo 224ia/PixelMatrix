@@ -1,4 +1,4 @@
-package com.example.projectmatrix;
+package com.example.projectmatrix.controllers;
 
 import java.util.Stack;
 

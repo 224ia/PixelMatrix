@@ -1,9 +1,7 @@
-package com.example.projectmatrix;
+package com.example.projectmatrix.main;
 
 import android.Manifest;
 import android.content.pm.PackageManager;
-import android.graphics.Color;
-import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.Editable;
@@ -13,7 +11,6 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.PopupWindow;
 import android.widget.SeekBar;
 import android.widget.TextView;
@@ -30,25 +27,22 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.recyclerview.widget.ItemTouchHelper;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.projectmatrix.R;
+import com.example.projectmatrix.records.RemoteFile;
 import com.example.projectmatrix.controllers.AnimationController;
 import com.example.projectmatrix.controllers.ColorPickerController;
 import com.example.projectmatrix.controllers.ConfigurationController;
-import com.example.projectmatrix.controllers.EditorViewModel;
 import com.example.projectmatrix.controllers.FileViewerController;
 import com.example.projectmatrix.controllers.ImageController;
 import com.example.projectmatrix.controllers.PaintSizeController;
 import com.example.projectmatrix.controllers.ToolBarController;
 import com.example.projectmatrix.network.BLEManager;
+import com.example.projectmatrix.network.enums.ProtocolTypes;
 import com.example.projectmatrix.network.TcpClientManager;
 import com.example.projectmatrix.views.PaintPanel;
-import com.example.projectmatrix.views.PixelEditor;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
@@ -94,6 +88,7 @@ public class MainActivity extends AppCompatActivity {
         initializeNetwork();
 
         vm = new ViewModelProvider(this).get(EditorViewModel.class);
+        vm.setTcpClientManager(tcpClientManager);
 
         paintPanel = findViewById(R.id.paintPanel);
 
@@ -105,11 +100,12 @@ public class MainActivity extends AppCompatActivity {
             @Override public void onUp() { vm.up(); }
         });
 
-        vm.getState().observe(this, s -> {
-            paintPanel.render(s.pixels());
-            colorPickerController.render(s.color());
-            toolBarController.render(s.canUndo(), s.canRedo(), s.paintMode());
+        vm.getEditorState().observe(this, s -> {
+            paintPanel.render(s);
+            colorPickerController.render(s);
+            toolBarController.render(s);
         });
+        vm.getFilesState().observe(this, s -> fileViewerController.render(s));
 
         bleManager.setOnDeviceFound(s -> configurationController.setDeviceName(s));
 
@@ -131,7 +127,7 @@ public class MainActivity extends AppCompatActivity {
                 brightnessValueText.setText(String.valueOf(progress));
 
                 byte[] data = {(byte) progress};
-                tcpClientManager.sendBytes(3, data);
+                tcpClientManager.sendBytes(ProtocolTypes.BRIGHTNESS, data);
             }
 
             @Override
@@ -177,43 +173,23 @@ public class MainActivity extends AppCompatActivity {
         );
 
         sendButton.setOnClickListener(v -> {
-            if (isImage) {
-                vm.sendImage(name);
-            } else if (isAnim) {
-                vm.sendAnimation(name);
-            }
+            vm.send(name);
 
             if (sendMenuPopup.isShowing()) {
                 sendMenuPopup.dismiss();
             }
         });
 
-        sendMenuPopup.setOnDismissListener(() -> {
-            isImage = false;
-            isAnim = false;
-        });
-
-        imageController.setButtonListener(v -> {
+        View.OnClickListener click = v -> {
             if (sendMenuPopup.isShowing()) {
                 sendMenuPopup.dismiss();
             } else {
                 nameEditText.setText(name);
                 sendMenuPopup.showAtLocation(findViewById(R.id.main), Gravity.CENTER, 0, 0);
-                isImage = true;
-                isAnim = false;
             }
-        });
-
-        animationController.setButtonListener(v -> {
-            if (sendMenuPopup.isShowing()) {
-                sendMenuPopup.dismiss();
-            } else {
-                nameEditText.setText(name);
-                sendMenuPopup.showAtLocation(findViewById(R.id.main), Gravity.CENTER, 0, 0);
-                isImage = false;
-                isAnim = true;
-            }
-        });
+        };
+        findViewById(R.id.sendImageButton).setOnClickListener(click);
+        findViewById(R.id.sendAnimationButton).setOnClickListener(click);
     }
 
     @Override
@@ -272,6 +248,14 @@ public class MainActivity extends AppCompatActivity {
             @Override public void onMove(int from, int to) { vm.moveFrame(from, to); }
         });
         configurationController = new ConfigurationController(this, bleManager);
-        fileViewerController = new FileViewerController(this, tcpClientManager, animationController, paintPanel);
+        fileViewerController = new FileViewerController(this, new FileViewerController.Actions() {
+            @Override public void onOpen() { vm.openFiles(); }
+            @Override public void onClose() { vm.closeFiles(); }
+            @Override public void onUse(RemoteFile remoteFile) { vm.useFile(remoteFile); }
+            @Override public void onDelete(RemoteFile remoteFile) { vm.deleteFile(remoteFile); }
+            @Override public void onLoad(RemoteFile remoteFile) { vm.loadFile(remoteFile); }
+            @Override public void onPreviewRequested(RemoteFile remoteFile) { vm.previewFile(remoteFile); }
+            @Override public void onPreviewClosed() { vm.closePreview(); }
+        });
     }
 }

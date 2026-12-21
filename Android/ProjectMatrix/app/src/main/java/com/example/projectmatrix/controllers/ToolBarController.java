@@ -7,9 +7,9 @@ import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.RadioButton;
 
-import com.example.projectmatrix.views.PaintPanel;
 import com.example.projectmatrix.R;
-import com.example.projectmatrix.views.PixelEditor;
+import com.example.projectmatrix.main.PixelEditor;
+import com.example.projectmatrix.states.EditorState;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -80,12 +80,12 @@ public class ToolBarController {
         redoButton.setBackgroundTintList(ColorStateList.valueOf(Color.GRAY));
     }
 
-    public void render(boolean canUndo, boolean canRedo, PixelEditor.PaintModes paintMode) {
-        undoButton.setBackgroundTintList(ColorStateList.valueOf(canUndo ? Color.GRAY : Color.BLACK));
-        redoButton.setBackgroundTintList(ColorStateList.valueOf(canRedo ? Color.GRAY : Color.BLACK));
+    public void render(EditorState s) {
+        undoButton.setBackgroundTintList(ColorStateList.valueOf(s.canUndo() ? Color.GRAY : Color.BLACK));
+        redoButton.setBackgroundTintList(ColorStateList.valueOf(s.canRedo() ? Color.GRAY : Color.BLACK));
 
-        if (buttons.containsKey(paintMode)) {
-            RadioButton button = buttons.get(paintMode);
+        if (buttons.containsKey(s.paintMode())) {
+            RadioButton button = buttons.get(s.paintMode());
             if (button != null) {
                 button.toggle();
             }

@@ -1,28 +1,25 @@
-package com.example.projectmatrix;
+package com.example.projectmatrix.views.frame_adapter;
 
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.drawable.BitmapDrawable;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.ImageView;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.projectmatrix.controllers.FrameList;
+import com.example.projectmatrix.R;
+import com.example.projectmatrix.records.Frame;
 
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.function.Consumer;
 
 public class FrameAdapter extends ListAdapter<FrameAdapter.FrameItem, FrameAdapter.FrameViewHolder> {
     public interface Callbacks {

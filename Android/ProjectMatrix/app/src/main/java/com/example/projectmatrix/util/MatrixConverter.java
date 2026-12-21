@@ -1,4 +1,4 @@
-package com.example.projectmatrix;
+package com.example.projectmatrix.util;
 
 import android.graphics.Bitmap;
 import android.graphics.Color;

@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.graphics.Color;
 import android.graphics.ImageDecoder;
 import android.net.Uri;
 import android.os.Build;
@@ -23,17 +22,14 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.widget.AppCompatEditText;
 
-import com.example.projectmatrix.MatrixConverter;
-import com.example.projectmatrix.network.TcpClientManager;
-import com.example.projectmatrix.views.PaintPanel;
+import com.example.projectmatrix.util.MatrixConverter;
 import com.example.projectmatrix.R;
-import com.example.projectmatrix.views.PixelEditor;
+import com.example.projectmatrix.main.PixelEditor;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -46,16 +42,12 @@ public class ImageController {
     private final Consumer<int[]> onImageLoaded;
     private final Supplier<int[]> pixelsSource;
 
-    private final Button sendImageButton;
-
-    private final int PIXEL_COUNT = 16;
-
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     private final ActivityResultLauncher<Intent> fileChooserLauncher;
     private final ActivityResultLauncher<String> createFileLauncher;
 
-    private int size = 16;
+    private int size = PixelEditor.SIZE;
 
     public ImageController(ComponentActivity activity, Consumer<int[]> onImageLoaded, Supplier<int[]> pixelsSource) {
         this.activity = activity;
@@ -127,12 +119,6 @@ public class ImageController {
                 saveMenuPopup.showAtLocation(activity.findViewById(R.id.main), Gravity.CENTER, 0, 0);
             }
         });
-
-        sendImageButton = activity.findViewById(R.id.sendImageButton);
-    }
-
-    public void setButtonListener(View.OnClickListener listener) {
-        sendImageButton.setOnClickListener(listener);
     }
 
     private ActivityResultLauncher<Intent> registerFileChooserLauncher() {
@@ -170,9 +156,8 @@ public class ImageController {
             Bitmap bitmap;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 ImageDecoder.Source source = ImageDecoder.createSource(activity.getContentResolver(), uri);
-                bitmap = ImageDecoder.decodeBitmap(source, (decoder, info, src) -> {
-                    decoder.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
-                });
+                bitmap = ImageDecoder.decodeBitmap(source, (decoder, info, src) ->
+                        decoder.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE));
             } else {
                 try (InputStream inputStream = activity.getContentResolver().openInputStream(uri)) {
                     bitmap = BitmapFactory.decodeStream(inputStream);
@@ -195,22 +180,4 @@ public class ImageController {
             Log.e("JavaIO", "Error while closing stream: " + e.getMessage());
         }
     }
-
-//    public void sendImage(String name) {
-//        byte[] nameBytes = name.getBytes(StandardCharsets.UTF_8);
-//        int len = nameBytes.length;
-//
-//        byte[] matrix = MatrixConverter.convertMatrixToByteArray(paintPanel.getMatrixColors());
-//
-//        byte[] data = new byte[2 + len + matrix.length];
-//
-//        data[0] = (byte) ((len >> 8) & 0xFF);
-//        data[1] = (byte) (len & 0xFF);
-//
-//        System.arraycopy(nameBytes, 0, data, 2, len);
-//
-//        System.arraycopy(matrix, 0, data, 2 + len, matrix.length);
-//
-//        tcpClientManager.sendBytes(1, data);
-//    }
 }

@@ -1,6 +1,6 @@
-package com.example.projectmatrix.controllers;
+package com.example.projectmatrix.main;
 
-import com.example.projectmatrix.Frame;
+import com.example.projectmatrix.records.Frame;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,6 +26,13 @@ public class FrameList {
         return true;
     }
 
+    public void addAll(List<Frame> frames) {
+        if (frames.size() >= MAX_FRAMES) return;
+        for (Frame frame : frames) {
+            if (!add(frame.pixels(), frame.delay())) break;
+        }
+    }
+
     public boolean remove(int index) {
         if (!validIndex(index)) return false;
         long id = frames.remove(index).id();
@@ -34,6 +41,11 @@ public class FrameList {
             return true;
         }
         return false;
+    }
+
+    public void clear() {
+        frames.clear();
+        selectedId = -1;
     }
 
     public void move(int from, int to) {
@@ -57,6 +69,10 @@ public class FrameList {
         if (i < 0) return;
         Frame frame = frames.get(i);
         frames.set(i, new Frame(frame.id(), pixels.clone(), frame.delay()));
+    }
+
+    public int size() {
+        return frames.size();
     }
 
     public Frame get(int index) {

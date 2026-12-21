@@ -1,10 +1,8 @@
 package com.example.projectmatrix.controllers;
 
 import android.app.Activity;
-import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
-import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
@@ -14,17 +12,9 @@ import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.projectmatrix.Frame;
-import com.example.projectmatrix.FrameAdapter;
-import com.example.projectmatrix.FrameTouchHelper;
-import com.example.projectmatrix.MatrixConverter;
-import com.example.projectmatrix.views.PaintPanel;
+import com.example.projectmatrix.views.frame_adapter.FrameAdapter;
+import com.example.projectmatrix.views.frame_adapter.FrameTouchHelper;
 import com.example.projectmatrix.R;
-import com.example.projectmatrix.network.TcpClientManager;
-import com.example.projectmatrix.views.PixelEditor;
-
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 
 public class AnimationController {
     public interface Animation {
@@ -36,23 +26,15 @@ public class AnimationController {
 
     private static final String TAG = "AnimationController";
 
-    private final int PIXEL_COUNT = PixelEditor.SIZE;
-
-    private final Button sendAnimationButton;
-
-    private final FrameAdapter adapter;
-
     public AnimationController(Activity activity, Animation callback) {
         Button addFrameButton = activity.findViewById(R.id.addFrameButton);
         addFrameButton.setOnClickListener(v -> callback.addFrame());
-
-        sendAnimationButton = activity.findViewById(R.id.sendAnimationButton);
 
         View animFrames = activity.getLayoutInflater().inflate(R.layout.animation_frames, null);
 
         RecyclerView recyclerView = animFrames.findViewById(R.id.recyclerView);
 
-        adapter = new FrameAdapter(new FrameAdapter.Callbacks() {
+        FrameAdapter adapter = new FrameAdapter(new FrameAdapter.Callbacks() {
             @Override public void onSelected(int index) { callback.onFrameSelected(index); }
             @Override public void onDelayChanged(int index, int delay) { callback.onDelayChanged(index, delay); }
         });
@@ -73,10 +55,9 @@ public class AnimationController {
         );
 
         animFramesPopup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-
         animFramesPopup.setElevation(12f);
 
-        Button specialButton = activity.findViewById(R.id.specialButton);
+        Button specialButton = activity.findViewById(R.id.openFramesList);
         specialButton.setOnClickListener(v -> {
             if (animFramesPopup.isShowing()) {
                 animFramesPopup.dismiss();
@@ -85,47 +66,4 @@ public class AnimationController {
             }
         });
     }
-
-    public void setButtonListener(View.OnClickListener listener) {
-        sendAnimationButton.setOnClickListener(listener);
-    }
-
-//    public void sendAnimation(String name) {
-//        int frameSize = PIXEL_COUNT * PIXEL_COUNT * 3;
-//
-//        byte[] nameBytes = name.getBytes(StandardCharsets.UTF_8);
-//        int len = nameBytes.length;
-//
-//        int framesCount = frames.size();
-//
-//        int dataLen = 0;
-//        dataLen += 2; // Name length
-//        dataLen += len; // Name
-//        dataLen += 1; // Frames count
-//        dataLen += frames.size() * (frameSize + 2); // Frames data (delay after this frame and pixel colors)
-//        byte[] data = new byte[dataLen];
-//
-//        int i = 0;
-//
-//        data[i++] = (byte) ((len >> 8) & 0xFF);
-//        data[i++] = (byte) (len & 0xFF);
-//
-//        System.arraycopy(nameBytes, 0, data, i, len);
-//        i += len;
-//
-//        data[i++] = (byte) framesCount;
-//
-//        for (Frame frame : frames) {
-//            data[i++] = (byte) ((frame.delay >> 8) & 0xFF);
-//            data[i++] = (byte) (frame.delay & 0xFF);
-//
-//            System.arraycopy(frame.byteArray, 0, data, i, frameSize);
-//            i += frameSize;
-//        }
-//        frames.clear();
-//        curFrame = null;
-//        adapter.notifyItemRangeRemoved(0, framesCount);
-//
-//        tcpClientManager.sendBytes(2, data);
-//    }
 }
