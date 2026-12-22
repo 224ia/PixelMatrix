@@ -1,5 +1,7 @@
 package com.example.projectmatrix.main;
 
+import android.util.Log;
+
 import com.example.projectmatrix.records.Frame;
 
 import java.util.ArrayList;
@@ -27,7 +29,6 @@ public class FrameList {
     }
 
     public void addAll(List<Frame> frames) {
-        if (frames.size() >= MAX_FRAMES) return;
         for (Frame frame : frames) {
             if (!add(frame.pixels(), frame.delay())) break;
         }
@@ -61,7 +62,7 @@ public class FrameList {
     }
 
     public void select(int index) {
-        selectedId = validIndex(index) ? index : -1;
+        selectedId = validIndex(index) ? frames.get(index).id() : -1;
     }
 
     public void updateSelected(int[] pixels) {

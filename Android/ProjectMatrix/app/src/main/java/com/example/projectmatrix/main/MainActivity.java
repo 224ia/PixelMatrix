@@ -104,6 +104,7 @@ public class MainActivity extends AppCompatActivity {
             paintPanel.render(s);
             colorPickerController.render(s);
             toolBarController.render(s);
+            animationController.render(s);
         });
         vm.getFilesState().observe(this, s -> fileViewerController.render(s));
 

@@ -94,7 +94,7 @@ public class EditorViewModel extends ViewModel {
 
     public void selectFrame(int index) {
         frames.select(index);
-        publish(true);
+        publish(editor.setPixels(frames.get(index).pixels(), true));
     }
 
     public void changeFrameDelay(int index, int delay) {
@@ -171,7 +171,7 @@ public class EditorViewModel extends ViewModel {
                 frames.addAll(fileContent.frames());
                 int last = frames.size() - 1;
                 frames.select(last);
-                publish(editor.setPixels(fileContent.frames().get(last).pixels(), false));
+                publish(editor.setPixels(frames.get(last).pixels(), false));
             }
         });
     }

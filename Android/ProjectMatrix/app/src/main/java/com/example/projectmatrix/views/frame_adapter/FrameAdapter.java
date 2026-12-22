@@ -5,6 +5,7 @@ import android.graphics.Color;
 import android.graphics.drawable.BitmapDrawable;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -86,7 +87,6 @@ public class FrameAdapter extends ListAdapter<FrameAdapter.FrameItem, FrameAdapt
                 public void afterTextChanged(Editable s) {
                     if (s.length() == 0) return;
                     int p = getBindingAdapterPosition();
-                    if (p != RecyclerView.NO_POSITION) callbacks.onSelected(p);
                     callbacks.onDelayChanged(p, Integer.parseInt(s.toString()));
                 }
 

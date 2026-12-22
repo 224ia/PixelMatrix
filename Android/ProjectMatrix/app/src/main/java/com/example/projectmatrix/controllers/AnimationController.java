@@ -3,6 +3,7 @@ package com.example.projectmatrix.controllers;
 import android.app.Activity;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
@@ -12,9 +13,13 @@ import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.projectmatrix.states.EditorState;
 import com.example.projectmatrix.views.frame_adapter.FrameAdapter;
 import com.example.projectmatrix.views.frame_adapter.FrameTouchHelper;
 import com.example.projectmatrix.R;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class AnimationController {
     public interface Animation {
@@ -26,6 +31,8 @@ public class AnimationController {
 
     private static final String TAG = "AnimationController";
 
+    private final FrameAdapter adapter;
+
     public AnimationController(Activity activity, Animation callback) {
         Button addFrameButton = activity.findViewById(R.id.addFrameButton);
         addFrameButton.setOnClickListener(v -> callback.addFrame());
@@ -34,7 +41,7 @@ public class AnimationController {
 
         RecyclerView recyclerView = animFrames.findViewById(R.id.recyclerView);
 
-        FrameAdapter adapter = new FrameAdapter(new FrameAdapter.Callbacks() {
+        adapter = new FrameAdapter(new FrameAdapter.Callbacks() {
             @Override public void onSelected(int index) { callback.onFrameSelected(index); }
             @Override public void onDelayChanged(int index, int delay) { callback.onDelayChanged(index, delay); }
         });
@@ -57,13 +64,21 @@ public class AnimationController {
         animFramesPopup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         animFramesPopup.setElevation(12f);
 
-        Button specialButton = activity.findViewById(R.id.openFramesList);
-        specialButton.setOnClickListener(v -> {
+        Button openFramesButton = activity.findViewById(R.id.openFramesList);
+        openFramesButton.setOnClickListener(v -> {
             if (animFramesPopup.isShowing()) {
                 animFramesPopup.dismiss();
             } else {
                 animFramesPopup.showAtLocation(activity.findViewById(R.id.main), Gravity.CENTER, 0, 0);
             }
         });
+    }
+
+    public void render(EditorState s) {
+        List<FrameAdapter.FrameItem> items = new ArrayList<>();
+        for (int i = 0; i < s.frames().size(); i++) {
+            items.add(new FrameAdapter.FrameItem(s.frames().get(i), i == s.selectedIndex()));
+        }
+        adapter.submitList(items);
     }
 }
