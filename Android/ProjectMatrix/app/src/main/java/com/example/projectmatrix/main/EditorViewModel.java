@@ -1,5 +1,7 @@
 package com.example.projectmatrix.main;
 
+import android.util.Log;
+
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
@@ -14,6 +16,7 @@ import com.example.projectmatrix.network.enums.ProtocolTypes;
 import com.example.projectmatrix.network.TcpClientManager;
 
 import java.util.List;
+import java.util.Map;
 
 public class EditorViewModel extends ViewModel {
     private TcpClientManager tcpClientManager;
@@ -26,6 +29,7 @@ public class EditorViewModel extends ViewModel {
     private final MutableLiveData<FilesState> filesState = new MutableLiveData<>();
     private boolean filesOpen, filesLoading;
     private List<RemoteFile> remoteFiles;
+    private Map<String, FileContent> cache;
     private FileContent preview;
     private RemoteFile previewRequested;
 
@@ -133,8 +137,9 @@ public class EditorViewModel extends ViewModel {
         filesLoading = true;
         publishFiles();
 
-        files.list(list -> {
+        files.list((list, cache) -> {
             remoteFiles = list;
+            this.cache = cache;
             filesLoading = false;
             publishFiles();
         });
@@ -202,6 +207,6 @@ public class EditorViewModel extends ViewModel {
     }
 
     private void publishFiles() {
-        filesState.setValue(new FilesState(filesOpen, filesLoading, remoteFiles, preview, previewRequested));
+        filesState.setValue(new FilesState(filesOpen, filesLoading, remoteFiles, cache, preview, previewRequested));
     }
 }

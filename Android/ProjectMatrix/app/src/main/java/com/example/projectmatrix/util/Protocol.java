@@ -65,7 +65,7 @@ public class Protocol {
 
         ByteBuffer data = ByteBuffer.allocate(4 + len);
         data.put((byte) operationType.type);
-        data.put((byte) ("image".equals(remoteFile.type()) ? 0 : 1));
+        data.put((byte) (remoteFile.type() == RemoteFile.Type.IMAGE ? 0 : 1));
         data.putShort((short) len);
         data.put(nameBytes);
 
@@ -101,7 +101,7 @@ public class Protocol {
         final int PIXEL_COUNT = PixelEditor.SIZE;
         final int frameSize = PIXEL_COUNT * PIXEL_COUNT * 3;
 
-        if ("image".equals(remoteFile.type())) {
+        if (remoteFile.type() == RemoteFile.Type.IMAGE) {
             if (length != frameSize) {
                 Log.d("Protocol", "Invalid image data size");
                 return null;
@@ -111,7 +111,7 @@ public class Protocol {
 
             Frame frame = new Frame(0, colors, -1);
             return List.of(frame);
-        } else if ("anim".equals(remoteFile.type())) {
+        } else if (remoteFile.type() == RemoteFile.Type.ANIM) {
             if (length == 0 || length % (frameSize + 2) != 0) {
                 Log.d("Protocol", "Invalid anim data size");
                 return null;
@@ -121,7 +121,7 @@ public class Protocol {
             for (int i = 0; i < length; i += frameSize + 2) {
                 int delay = ((data[i] & 0xFF) << 8) | (data[i + 1] & 0xFF);
 
-                byte[] frameBytes = Arrays.copyOfRange(data, i + 2, i + frameSize);
+                byte[] frameBytes = Arrays.copyOfRange(data, i + 2, i + frameSize + 2);
                 int[] colors = MatrixConverter.convertByteArrayToColors(frameBytes);
 
                 frames.add(new Frame(0, colors, delay));

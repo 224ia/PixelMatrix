@@ -4,7 +4,8 @@ import com.example.projectmatrix.records.RemoteFile;
 import com.example.projectmatrix.records.FileContent;
 
 import java.util.List;
+import java.util.Map;
 
 public record FilesState(boolean filesOpen, boolean filesLoading, List<RemoteFile> remoteFiles,
-                         FileContent preview, RemoteFile previewRequested) {
+                         Map<String, FileContent> cache, FileContent preview, RemoteFile previewRequested) {
 }

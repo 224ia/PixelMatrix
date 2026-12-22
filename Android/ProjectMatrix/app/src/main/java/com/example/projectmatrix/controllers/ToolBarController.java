@@ -81,8 +81,8 @@ public class ToolBarController {
     }
 
     public void render(EditorState s) {
-        undoButton.setBackgroundTintList(ColorStateList.valueOf(s.canUndo() ? Color.GRAY : Color.BLACK));
-        redoButton.setBackgroundTintList(ColorStateList.valueOf(s.canRedo() ? Color.GRAY : Color.BLACK));
+        undoButton.setBackgroundTintList(ColorStateList.valueOf(!s.canUndo() ? Color.GRAY : Color.BLACK));
+        redoButton.setBackgroundTintList(ColorStateList.valueOf(!s.canRedo() ? Color.GRAY : Color.BLACK));
 
         if (buttons.containsKey(s.paintMode())) {
             RadioButton button = buttons.get(s.paintMode());

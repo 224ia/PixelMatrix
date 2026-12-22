@@ -8,6 +8,7 @@ import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -17,6 +18,7 @@ import android.widget.LinearLayout;
 import android.widget.PopupWindow;
 import android.widget.TextView;
 
+import com.example.projectmatrix.records.FileContent;
 import com.example.projectmatrix.records.Frame;
 import com.example.projectmatrix.R;
 import com.example.projectmatrix.records.RemoteFile;
@@ -24,6 +26,7 @@ import com.example.projectmatrix.main.PixelEditor;
 import com.example.projectmatrix.states.FilesState;
 
 import java.util.List;
+import java.util.Map;
 
 public class FileViewerController {
     public interface Actions {
@@ -51,6 +54,7 @@ public class FileViewerController {
     private final ImageView previewImageView;
 
     private boolean listOpen, previewOpen;
+    private FileContent shownAnimation;
 
     private final Actions actions;
 
@@ -104,9 +108,12 @@ public class FileViewerController {
 
     public void render(FilesState s) {
         listPopupOpen(s.filesOpen());
-        if (s.filesOpen()) showFilePreviews(s.remoteFiles());
+        if (s.filesOpen() && s.remoteFiles() != null) showFilePreviews(s.remoteFiles(), s.cache());
         previewPopupOpen(s.preview() != null);
-
+        if (s.preview() != null && s.preview() != shownAnimation) {
+            shownAnimation = s.preview();
+            startAnimation(s.preview().frames());
+        }
     }
 
     private void listPopupOpen(boolean open) {
@@ -129,7 +136,7 @@ public class FileViewerController {
         }
     }
 
-    private void showFilePreviews(List<RemoteFile> remoteFiles) {
+    private void showFilePreviews(List<RemoteFile> remoteFiles, Map<String, FileContent> cache) {
         filesLayout.removeAllViews();
         for (RemoteFile remoteFile : remoteFiles) {
             View animFile = activity.getLayoutInflater().inflate(R.layout.anim_file, filesLayout, false);
@@ -141,7 +148,14 @@ public class FileViewerController {
             animFile.findViewById(R.id.deleteButton).setOnClickListener(v -> actions.onDelete(remoteFile));
             animFile.findViewById(R.id.loadButton).setOnClickListener(v -> actions.onLoad(remoteFile));
 
-            animFile.findViewById(R.id.previewView).setOnClickListener(v -> actions.onPreviewRequested(remoteFile));
+            ImageView preview = animFile.findViewById(R.id.previewView);
+            preview.setOnClickListener(v -> actions.onPreviewRequested(remoteFile));
+
+            if (cache == null) continue;
+            FileContent file = cache.get(remoteFile.getKey());
+            if (file == null) continue;
+            Frame frame = file.frames().get(file.frames().size() - 1);
+            preview.setImageDrawable(createPixelBitmap(activity.getResources(), frame.pixels()));
         }
     }
 

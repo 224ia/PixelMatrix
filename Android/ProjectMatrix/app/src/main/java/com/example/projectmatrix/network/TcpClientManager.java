@@ -8,8 +8,12 @@ import com.example.projectmatrix.network.enums.ProtocolTypes;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
+import java.io.EOFException;
 import java.io.IOException;
+import java.lang.annotation.Target;
 import java.net.Socket;
+import java.nio.ByteBuffer;
+import java.util.Arrays;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
@@ -65,25 +69,29 @@ public class TcpClientManager {
         Log.d(TAG, "Connected!");
     }
 
+    private void ensureConnected() throws IOException {
+        if (socket == null || socket.isClosed() || out == null) {
+            connect();
+        }
+    }
+
+    private void writeBytes(final ProtocolTypes type, final byte[] data) throws IOException {
+        int len = data == null ? 0 : data.length;
+        ByteBuffer packet = ByteBuffer.allocate(1 + len).put((byte) type.type);
+        if (data != null && len != 0) packet.put(Arrays.copyOf(data, len));
+        out.write(packet.array());
+        out.flush();
+    }
+
     public void sendBytes(final ProtocolTypes type, final byte[] data) {
         if (type.type < 0 || type.type > 255) return;
 
         networkExecutor.execute(() -> {
             for (int attempt = 0; attempt < 2; attempt++) {
                 try {
-                    if (socket == null || socket.isClosed() || out == null) {
-                        connect();
-                    }
-
-                    out.writeByte(type.type);
-                    if (data != null && data.length != 0) {
-                        byte[] copy = data.clone();
-                        out.write(copy);
-                    }
-                    out.flush();
-
+                    ensureConnected();
+                    writeBytes(type, data);
                     return;
-
                 } catch (IOException e) {
                     Log.e(TAG, "Send failed: " + e.getMessage());
                     closeQuietly();
@@ -94,30 +102,24 @@ public class TcpClientManager {
         });
     }
 
-    private byte[] receiveBytes(int requiredType) {
-        try {
-            while (true) {
-                int type = in.readUnsignedByte();
-                int length = in.readInt();
+    private byte[] receiveBytes(int requiredType) throws IOException {
+        while (true) {
+            int type = in.readUnsignedByte();
+            int length = in.readInt();
 
-                if (length < 0 || length > (1 << 16)) {
-                    Log.w(TAG, "Invalid message length: " + length);
-                }
-
-                byte[] data = new byte[length];
-                in.readFully(data);
-
-                if (type == requiredType) {
-                    return data;
-                }
-
-                Log.d(TAG, "Skipped message type: " + type);
+            if (length < 0 || length > (1 << 16)) {
+                throw new IOException("Invalid message length: " + length);
             }
-        } catch (IOException e) {
-            Log.e(TAG, "Receive failed", e);
-            closeQuietly();
+
+            byte[] data = new byte[length];
+            in.readFully(data);
+
+            if (type == requiredType) {
+                return data;
+            }
+
+            Log.d(TAG, "Skipped message type: " + type);
         }
-        return null;
     }
 
     public void request(ProtocolTypes type, byte[] payload, int requiredType, Consumer<byte[]> callback) {
@@ -125,10 +127,8 @@ public class TcpClientManager {
 
         networkExecutor.execute(() -> {
             try {
-                if (socket == null || socket.isClosed() || out == null || in == null) {
-                    connect();
-                }
-                sendBytes(type, payload);
+                ensureConnected();
+                writeBytes(type, payload);
                 byte[] received = receiveBytes(requiredType);
                 main.post(() -> callback.accept(received));
             } catch (IOException e) {
@@ -141,14 +141,12 @@ public class TcpClientManager {
     public void closeQuietly() {
         try {
             if (out != null) out.close();
-            if (in != null) {
-                in.close();
-                Log.d(TAG, "Closing");
-            }
+            if (in != null) in.close();
             if (socket != null && !socket.isClosed()) socket.close();
         } catch (IOException ignored) {}
         out = null;
         in = null;
         socket = null;
+        Log.d(TAG, "Tcp closed");
     }
 }

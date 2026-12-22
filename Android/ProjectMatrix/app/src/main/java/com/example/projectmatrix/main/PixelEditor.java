@@ -1,6 +1,7 @@
 package com.example.projectmatrix.main;
 
 import android.graphics.Color;
+import android.util.Log;
 
 import com.example.projectmatrix.controllers.ActionManager;
 
@@ -8,7 +9,6 @@ import java.util.Arrays;
 
 public class PixelEditor {
     public static final int SIZE = 16;
-
 
     public enum PaintModes {
         PENCIL, ERASER, PIPETTE, FILL
@@ -23,7 +23,7 @@ public class PixelEditor {
     private int paintSize = 1;
     private boolean isDown;
 
-    private int[] matrixColors;
+    private int[] matrixColors = new int[SIZE * SIZE];
     private int[] matrixBeforePaint;
     private final ActionManager actionManager = new ActionManager(null);
     private boolean actionSendUpdate;
@@ -81,9 +81,10 @@ public class PixelEditor {
 
     private boolean paintPixel(int x, int y) {
         int color = paintMode == PaintModes.PENCIL ? paintColor : eraserColor;
+        Log.d("PixelEditor", color + " " + x + " " + y);
         for (int x1 = Math.max(0, x - paintSize + 1); x1 < Math.min(SIZE, x + paintSize); x1++) {
             for (int y1 = Math.max(0, y - paintSize + 1); y1 < Math.min(SIZE, y + paintSize); y1++) {
-                matrixBeforePaint[y1 * SIZE + x1] = color;
+                matrixColors[y1 * SIZE + x1] = color;
             }
         }
         return true;
