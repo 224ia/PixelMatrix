@@ -196,11 +196,13 @@ static void handleClient() {
                     if (FileManager::deleteFile(path, fileType)) {
                         FastLED.clear();
                     }
+                    break;
                 }
                 case 2: {
                     if (!FileManager::sendFileData(client, path, fileType)) {
                         client.stop();
                     }
+                    break;
                 }
                 default: {
                     Serial.println("Unknown operation type");
